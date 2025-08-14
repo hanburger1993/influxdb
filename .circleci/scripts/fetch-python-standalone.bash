@@ -62,11 +62,33 @@ fetch() {
     binary="cpython-${PBS_VERSION}+${PBS_DATE}-${target}-${suffix}"
     url="https://github.com/astral-sh/python-build-standalone/releases/download/${PBS_DATE}/${binary}"
 
-    echo "Downloading ${binary}"
-    curl --proto '=https' --tlsv1.2 -sS -L "$url" -o "${DOWNLOAD_DIR}/${binary}"
+    echo "Downloading from $url"
+    # max_retry=5
+    # retry=0
+    # while true; do
+    #     curl --proto '=https' --max-time 30 -L "$url" -o "${DOWNLOAD_DIR}/${binary}" && break
+    #     retry=$((retry+1))
+    #     if [ $retry -ge $max_retry ]; then
+    #         echo "Download failed after $max_retry attempts: $url"
+    #         exit 1
+    #     fi
+    #     echo "Download failed, retrying ($retry/$max_retry)..."
+    #     sleep 2
+    # done
 
-    echo "Downloading ${binary}.sha256"
-    curl --proto '=https' --tlsv1.2 -sS -L "${url}.sha256" -o "${DOWNLOAD_DIR}/${binary}.sha256"
+    # echo "Downloading ${binary}.sha256"
+    # retry=0
+    # while true; do
+    #     curl --proto '=https' --max-time 30 -L "${url}.sha256" -o "${DOWNLOAD_DIR}/${binary}.sha256" && break
+    #     retry=$((retry+1))
+    #     if [ $retry -ge $max_retry ]; then
+    #         echo "Download failed after $max_retry attempts: ${url}.sha256"
+    #         exit 1
+    #     fi
+    #     echo "Download failed, retrying ($retry/$max_retry)..."
+    #     sleep 2
+    # done
+    
     dl_sha=$(cut -d ' ' -f 1 "${DOWNLOAD_DIR}/${binary}.sha256")
     if [ -z "$dl_sha" ]; then
         echo "Could not find properly formatted SHA256 in '${DOWNLOAD_DIR}/${binary}.sha256'"
@@ -156,7 +178,7 @@ EOM
     echo
 }
 
-mkdir "${DOWNLOAD_DIR}"
+mkdir -p "${DOWNLOAD_DIR}"
 for t in $TARGETS ; do
     fetch "$t" "install_only_stripped.tar.gz"   # for runtime
     fetch "$t" "full.tar.zst"                   # for licenses
